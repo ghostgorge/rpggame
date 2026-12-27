@@ -1,0 +1,21 @@
+// 光照与天气预设：太阳[颜色,强度,方向]、环境光[天,地,强度]、雾、天空、粒子、调色
+export const ENV = {
+  day: { sun: ['#fff2d8', 3.7, [-.5, 1, .55]], hemi: ['#b0ccf4', '#8a7a58', 1.65], fog: ['#b8d0e4', 36, 110], sky: ['#5a9ad8', '#a8d0ec', '#f0ead0'], fx: 'leaf', cloud: .32, sat: 1 },
+  morning: { sun: ['#ffe4bc', 3.6, [-.85, .7, .45]], hemi: ['#a0c0e8', '#8a7454', 1.55], fog: ['#e0d0c0', 30, 90], sky: ['#6aa0d8', '#c8d8e0', '#ffe0b8'], fx: 'leaf', cloud: .3, tint: '#fff8ee', sat: 1 },
+  dusk: { sun: ['#ffb478', 3.3, [-.9, .55, .4]], hemi: ['#a0a0e0', '#7a5a48', 1.45], fog: ['#c88a78', 26, 80], sky: ['#4a4888', '#c87a80', '#ffb878'], fx: 'leaf', cloud: .3, tint: '#fff8f0', lift: [.03, .015, .05], lit: 1 },
+  night: { sun: ['#8aa8ff', 1.25, [-.4, 1, .5]], hemi: ['#4a5aa8', '#28283a', .85], fog: ['#1e2648', 24, 70], sky: ['#0a1030', '#1c2858', '#3a4a80'], fx: 'fly', cloud: .15, lift: [.02, .025, .07], lit: 1, bloom: 1.25, star: 1 },
+  marsh: { sun: ['#d8e0b0', 1.7, [-.5, 1, .4]], hemi: ['#8ab0a8', '#4a5a3a', 1.1], fog: ['#7a9488', 14, 48], sky: ['#5a7a78', '#8aa898', '#c0ccb0'], fx: 'spore', cloud: .35, tint: '#f0fff4', lift: [.01, .035, .03], sat: .96, lit: 1 },
+  marshnight: { sun: ['#8ac0c0', 1.0, [-.4, 1, .4]], hemi: ['#3a6a78', '#24362c', .8], fog: ['#1e3a40', 13, 42], sky: ['#0a1c28', '#1c3a44', '#3a6460'], fx: 'fly', cloud: .2, lift: [.01, .04, .05], lit: 1, bloom: 1.3 },
+  canyon: { sun: ['#ffd8a0', 3.2, [.6, 1, .5]], hemi: ['#c0b0b8', '#7a4a34', 1.05], fog: ['#c8a088', 26, 78], sky: ['#6a90b8', '#d0b8a8', '#f0c090'], fx: 'dust', cloud: .25, tint: '#fff4e8', lit: 1 },
+  snow: { sun: ['#fff4e8', 2.7, [-.6, .9, .5]], hemi: ['#b0c8f0', '#8a98b8', 1.35], fog: ['#c8d8ec', 20, 66], sky: ['#7aa0d0', '#b8d0ea', '#eef4fa'], fx: 'snow', cloud: .3, sat: .96, lift: [.01, .02, .05] },
+  blizzard: { sun: ['#c8d8f8', 1.6, [-.6, .9, .5]], hemi: ['#a0b8e0', '#7888a8', 1.2], fog: ['#a8bcd8', 9, 36], sky: ['#7a90b8', '#a8bcd8', '#c8d6e8'], fx: 'storm', cloud: .2, sat: .88, lift: [.02, .03, .07], lit: 1 },
+  ember: { sun: ['#ffa068', 2.1, [.5, .9, .4]], hemi: ['#a86a78', '#5a2a24', .95], fog: ['#5a2c30', 18, 64], sky: ['#2a1420', '#6a2a2c', '#d06030'], fx: 'ash', cloud: .3, tint: '#fff0e8', lift: [.05, .015, .02], lit: 1, bloom: 1.2 },
+  lair: { sun: ['#ff9a60', 1.7, [.4, 1, .3]], hemi: ['#8a4a68', '#5a2018', .85], fog: ['#38141c', 20, 62], sky: ['#160a14', '#4a1820', '#c84820'], fx: 'ash', cloud: .2, lift: [.05, .01, .025], lit: 1, bloom: 1.3 },
+  wood: { sun: ['#d8f0a0', 1.9, [-.4, 1, .3]], hemi: ['#7ab0a0', '#3a4a2a', .95], fog: ['#4a7a68', 12, 46], sky: ['#3a6a60', '#7aa888', '#c8d898'], fx: 'spore', cloud: .5, tint: '#f4fff0', lift: [.01, .035, .03], lit: 1, bloom: 1.2 },
+  hall: { sun: ['#ffe0b8', 1.5, [-.5, 1, .7]], hemi: ['#a898c0', '#6a4a3a', .95], fog: ['#1a1220', 30, 80], sky: ['#120c18', '#120c18', '#120c18'], fx: 'mote', cloud: 0, lit: 1, bloom: 1.15 },
+  room: { sun: ['#ffdca8', 1.6, [-.6, 1, .6]], hemi: ['#b0a0b8', '#7a5438', 1.05], fog: ['#1a1220', 30, 80], sky: ['#120c18', '#120c18', '#120c18'], fx: 'mote', cloud: 0, lit: 1 },
+  crypt: { sun: ['#a0b4ff', 1.7, [-.4, 1, .5]], hemi: ['#7a84c8', '#4a4058', 1.7], fog: ['#10101f', 24, 60], sky: ['#080812', '#080812', '#080812'], fx: 'mote', cloud: 0, lift: [.015, .015, .06], lit: 1, bloom: 1.35 },
+  shaft: { sun: ['#ffc8a0', 1.6, [.3, 1, .4]], hemi: ['#a08090', '#5a4034', 1.6], fog: ['#1c1016', 24, 60], sky: ['#0c080c', '#0c080c', '#0c080c'], fx: 'dust', cloud: 0, lift: [.04, .015, .02], lit: 1, bloom: 1.3 },
+  sea: { sun: ['#fff4d8', 3.2, [.6, 1, .5]], hemi: ['#a0d0f0', '#8a8060', 1.3], fog: ['#b0dcec', 34, 100], sky: ['#3a90d0', '#90d0ea', '#f0f0d8'], fx: 'gull', cloud: .25, sat: 1.02 },
+  world: { sun: ['#ffeccc', 3.2, [-.6, .85, .5]], hemi: ['#a8c8f0', '#7a7050', 1.2], fog: ['#b4cce0', 46, 120], sky: ['#5a98d8', '#b0d4ec', '#f4ecd4'], cloud: .4, sat: 1 },
+};

@@ -1,0 +1,52 @@
+// 第一章：磨坊渡、麦田、酒馆
+import { MapB, N, SO, W, E } from './mapgen.js';
+export const M1 = {
+  mill() {
+    const m = new MapB('mill', { w: 60, d: 50, name: '磨坊渡', sub: '麦香与水车的小镇', env: 'day', h0: 1, water: .3, cliff: 'cliffG', music: 'town', safe: 1, pitch: .54 });
+    m.lift(2.6, 0, 0, 60, 12); m.blob(null, 9, 12, 10, 3.4, .3, 2.6); m.blob(null, 30, 11, 8, 2.6, .3, 2.6); m.blob(null, 52, 5, 9, 6, .25, 4.2); m.blob(null, 2, 4, 6, 6, .3, 4.2);
+    m.river([[43, -3], [43, 8], [41, 17], [42, 28], [38, 38], [40, 53]], 5.4);
+    m.path('dirt', [[25, 27], [8, 28], [4, 38]], 2.2); m.blob('cobble', 25, 25, 11, 7.6, .16); m.path('cobble', [[25, 25], [25, 38], [26, 51]], 3.4); m.path('cobble', [[25, 24], [62, 22.5]], 3.2); m.path('cobble', [[24, 24], [22, 12]], 3); m.path('dirt', [[22, 11], [18, 9], [6, 9]], 2.2); m.path('dirt', [[22, 10], [36, 8]], 2); m.path('dirt', [[50, 22], [51, 12]], 2); m.path('dirt', [[50, 24], [50, 34]], 2); m.fill('farm', 46, 35, 9, 7); m.each(46, 35, 9, 7, k => { m.T[k] = 'farm'; });
+    m.each(0, 0, 60, 50, k => { if (m.T[k] === m.bed || m.T[k] === 'mud') m.wet(k); });
+    m.ramp(20, 12, 4, 3, N, 1, 2.6); m.ramp(49, 9, 3, 4, N, 2.6, 4.2); m.ramp(50, 13, 2, 3, N, 1, 2.6, 'stair'); m.lift(2.6, 49, 12, 4, 1); m.lift(4.2, 49, 8, 3, 1);
+    m.bridge(37, 21, 9, 3, 1.02, { dir: 'x', stone: 1 }); m.fill('cobble', 34, 21, 3, 3); m.lift(1, 33, 20, 4, 5); m.lift(1, 46, 20, 5, 5);
+    // 房屋
+    m.put('house', 9, 17, { w: 8, d: 5, fl: 2, roof: 'roofR', flo: 'flowerR', sign: 1, awn: '#a83a38', seed: 3, door: 0 }); m.put('house', 31, 15, { w: 6, d: 4, roof: 'roofB', wall: 'plasterW', flo: 'flowerY', seed: 5, sign: 1, awn: '#3a6a9a' }); m.put('house', 3, 21, { w: 5, d: 4, roof: 'roofO', front: 'gable', seed: 8, ivy: 1 }); m.put('house', 9, 30, { w: 6, d: 4, roof: 'roofG', wall: 'plasterO', seed: 9, flo: 'flowerW' }); m.put('house', 17, 33, { w: 5, d: 4, fl: 2, roof: 'roofR', front: 'gable', seed: 11 }); m.put('house', 29, 32, { w: 6, d: 4, roof: 'roofO', wall: 'plaster', flo: 'flowerB', seed: 12, shut: '#4a7a6a' }); m.put('house', 11, 40, { w: 6, d: 4, roof: 'roofB', seed: 14, wall: 'plasterW' }); m.put('house', 30, 41, { w: 5, d: 4, roof: 'roofR', front: 'gable', seed: 15, ivy: 1 });
+    m.put('church', 9, 1, {}); m.put('windmill', 53, 1); m.put('house', 34, 3, { w: 5, d: 4, roof: 'roofG', seed: 17, wall: 'plasterW' }); m.put('house', 52, 26, { w: 6, d: 4, roof: 'roofR', wall: 'plaster', seed: 21, flo: 'flowerY', shut: '#3a5a7a', door: 0 }); // 加雷特家
+    m.put('house', 46, 14, { w: 4, d: 4, roof: 'roofS', wall: 'stone', seed: 22, plain: 1, dormer: 0, front: 'gable', door: null }); m.put('waterwheel', 45.2, 17.2, { free: 1, y: .1 }); m.put('barn', 53, 15, { w: 6, d: 4 });
+    // 广场
+    m.put('fountain', 23, 23, { s: 1 }); m.put('statue', 28, 18, { hero: 1, k: 'bronze', c: '#ffe8b0' }); m.many('stall', [[16, 24, { c: '#c84a3a', seed: 2 }], [16, 28, { c: '#3a7a9a', seed: 7 }], [30, 27, { c: '#c89030', seed: 5 }], [33, 23.0, { c: '#5a8a4a', seed: 9, w: 2.4 }]]); m.put('board', 20, 19); m.put('well', 13, 26);
+    m.put('bunting', 16, 22.5, { free: 1, dx: 9, dz: -3, h: 3.7, lan: 1 }); m.put('bunting', 25, 19.5, { free: 1, dx: 9.5, dz: 3, h: 3.7, lan: 1 }); m.put('bunting', 17, 31, { free: 1, dx: 14, dz: .6, h: 3.8, lan: 1 }); m.many('lamp', [[18, 22], [31, 22], [22, 30], [28, 30], [23, 41], [35, 24], [47, 24], [18, 11], [47, 20]]);
+    m.many('barrel', [[8, 22], [17, 19], [17, 20], [30, 19], [37, 5]]); m.many('crate', [[18, 18, { two: 1 }], [29, 36], [52, 19]]); m.put('sacks', 51, 18); m.put('sacks', 45, 18); m.put('cart', 13, 36); m.put('cart', 54, 21, { hay: 1 }); m.many('haybale', [[59, 17], [58, 20]]); m.put('hay', 57, 20);
+    m.put('fence', 46, 34, { w: 4 }); m.put('fence', 51, 34, { w: 4 }); m.put('fence', 46, 42, { w: 9 }); m.put('fenceZ', 45, 35, { d: 7 }); m.put('fenceZ', 55, 35, { d: 7 }); m.open(50, 34, 1, 1); for (let i = 0; i < 4; i++) m.grass(['fern', 'flowerY', 'tuft', 'flowerR'][i], .5, { on: ['farm'], x: 46, z: 35 + i * 2, w: 9, d: 1 });
+    m.many('grave', [[3, 10, { seed: 1 }], [5, 11, { seed: 2 }], [7, 11, { seed: 3 }], [2, 13, { seed: 2 }]]); m.put('grave', 16, 5, { seed: 2 }); m.look(16, 6, 'nell_grave'); m.put('fence', 15, 9, { w: 3 }); m.put('hedge', 6, 4, { w: 2, d: 1 });
+    m.put('bench', 21, 28); m.put('bench', 27, 28); m.put('boat', 41.2, 31, { free: 1, y: .22, r: .3 }); m.put('dock', 38.6, 27, { free: 1, w: 1.6, d: 3, y: 1 }); m.put('volcano', 47, -76, { free: 1, y: -6, h: 34, r: 36 }); m.put('range', 26, -48, { free: 1, y: -4, w: 130, n: 11, h: 19, seed: 3 }); m.put('range', 30, -24, { free: 1, y: -3, w: 110, n: 12, h: 9, seed: 5, k: 'cliffM', snow: 2 });
+    m.woods(['oak', 'elm', 'cherry'], .13, { on: ['grass'], keep: [[18, 14, 18, 22], [46, 24, 13, 18], [20, 0, 6, 50], [44, 8, 12, 14], [9, 9, 12, 4]] }); m.woods(['oak', 'dark', 'elm'], .5, { on: ['grass'], z: 45, d: 5, keep: [[21, 44, 10, 6]] }); m.woods(['oak', 'elm'], .5, { on: ['grass'], w: 3 }); m.woods(['bush'], .05, { on: ['grass'], keep: [[18, 14, 18, 22], [22, 30, 7, 20], [46, 20, 14, 5]] });
+    m.grass('tuft', .5, { clump: 1 }); m.grass('tuft', .12); m.grass('flowerR', .3, { clump: 1, on: ['grass'] }); m.grass('flowerY', .35, { clump: 1, on: ['grass'] }); m.grass('flowerW', .3, { clump: 1, on: ['grass'] });
+    m.block(0, 0, 60, 1); m.block(0, 49, 23, 1); m.block(30, 49, 30, 1); m.way('磨坊渡', 21, 36);
+    m.spawn('start', 25, 31, 'n').spawn('south', 26, 46, 'n').spawn('east', 56, 22, 'w').spawn('inn', 12, 23, 's').spawn('home', 54, 31, 's').spawn('way', 23, 38);
+    m.exit('world', 'mill', 24, 49, 5, 1, { label: '温特兰大地' }); m.exit('wheat', 'west', 59, 21, 1, 3, { label: '金穗麦田' }); m.exit('inn', 'door', 12, 22, 2, 1, { door: 1, label: '酒馆“最后一杯”' });
+    m.cam(18, 13, 16, 8, { pitch: .4, dist: 24, oy: 2.6 }); m.cam(46, 0, 14, 12, { pitch: .34, dist: 25, oy: 3 });
+    return m;
+  },
+  inn() {
+    const m = new MapB('inn', { w: 18, d: 14, name: '酒馆“最后一杯”', env: 'room', inside: { wall: 'plaster', h: 3.6 }, music: 'town', safe: 1, edge: 9 });
+    m.room(1, 3, 16, 10, 'plank'); m.exit('mill', 'inn', 8, 13, 2, 1, { door: 1, label: '出门' }); m.each(8, 13, 2, 1, k => { m.T[k] = 'plank'; }); m.put('fireplace', 3, 3); m.put('counter', 10, 5, { w: 5 }); m.put('shelfpot', 10, 3, { w: 3 }); m.many('keg', [[14, 3], [15, 3], [16, 3], [16, 4]]); m.put('table', 3, 7, { w: 2, food: 1, candle: 1 }); m.put('table', 3, 10, { w: 2, food: 1, candle: 1 }); m.put('table', 12, 9, { w: 3, food: 1, candle: 1 }); m.many('stool', [[2, 7], [5, 7], [2, 10], [5, 10], [11, 9], [15, 9], [13, 8], [13, 10]], { pass: 1 }); m.put('rug', 9, 9, { free: 1, w: 3, d: 4 }); m.put('chandelier', 9, 8, { free: 1 }); m.put('barrel', 1, 12); m.put('crate', 16, 12); m.spawn('door', 8, 11, 'n'); m.spawn('bed', 9, 8, 's');
+    return m;
+  },
+  wheat() {
+    const m = new MapB('wheat', { w: 74, d: 46, name: '金穗麦田', sub: '风一吹，就像整片大地在呼吸', env: 'dusk', ground: 'dry', h0: 1, water: .2, cliff: 'cliff', music: 'field', pitch: .52, bg: 'wheat' });
+    m.lift(2.6, 0, 0, 74, 9); m.blob(null, 16, 9, 10, 4, .3, 2.6); m.blob(null, 58, 9, 14, 5, .25, 2.6); m.blob(null, 62, 5, 9, 6, .3, 4.4); m.blob(null, 40, 34, 6, 4, .3, 2.2);
+    m.river([[-2, 40], [14, 41], [30, 44], [44, 48]], 4); m.path('dirt', [[-1, 22], [12, 23], [24, 19], [36, 22], [48, 20], [60, 24], [68, 23]], 2.8); m.path('dirt', [[24, 20], [22, 32], [30, 36]], 2.2); m.path('dirt', [[48, 21], [50, 32], [62, 36]], 2.2); m.path('dirt', [[36, 21], [37, 12], [40, 4]], 2.2);
+    m.each(0, 0, 74, 46, k => { if (m.T[k] === 'mud') m.wet(k); }); m.blob('dirt', 65, 24, 7, 6, .15);
+    m.ramp(36, 9, 3, 3, N, 1, 2.6, 'dirt'); m.lift(2.6, 35, 6, 5, 3); m.ramp(56, 13, 3, 3, N, 1, 2.6, 'dirt'); m.lift(2.6, 55, 9, 5, 4); m.lift(1, 55, 16, 5, 2); m.ramp(60, 9, 3, 3, N, 2.6, 4.4, 'dirt'); m.lift(4.4, 59, 6, 5, 3); m.lift(2.6, 59, 12, 5, 1); m.ramp(38, 38, 3, 2, SO, 2.2, 2.2, 'dry'); m.ramp(35, 33, 2, 3, E, 1, 2.2, 'dirt'); m.lift(2.2, 37, 32, 5, 5); m.lift(1, 32, 32, 3, 5);
+    // 成片的麦子：一大片挡住去路，另一些可以穿过
+    for (const [x, z, w, d] of [[5, 26, 13, 9], [27, 24, 8, 7], [40, 24, 8, 6], [6, 13, 12, 6], [26, 11, 8, 6], [42, 11, 11, 7], [53, 27, 9, 6]]) { m.each(x, z, w, d, (k, i, j) => { if (m.T[k] === 'dry' && !m.R[k]) { m.T[k] = 'farm'; if (i === x || j === z || i === x + w - 1 || j === z + d - 1 || (i + j) % 9 < 1) return; m.B[k] = 2; } }); m.each(x, z, w, d, k => { if (m.B[k] === 2) m.B[k] = 0; }); m.grass('wheat', 2.6, { on: ['farm'], x, z, w, d }); }
+    m.put('barn', 62, 15, { w: 8, d: 5 }); m.put('windmill', 64, 1, { stop: 1 }); m.many('hay', [[20, 26], [38, 16], [58, 22], [60, 30], [33, 6], [12, 20]]); m.many('haybale', [[22, 24], [46, 18], [70, 20], [70, 21]]); m.put('cart', 30, 17); m.put('cart', 57, 34); m.put('fence', 8, 20, { w: 6 }); m.put('fence', 16, 17, { w: 5 }); m.put('fence', 40, 19, { w: 6 }); m.put('fence', 53, 33, { w: 5 }); m.put('fenceZ', 70, 27, { d: 6 }); m.put('house', 9, 4, { w: 5, d: 4, roof: 'thatch', wall: 'plasterO', seed: 31, dormer: 0 }); m.put('well', 16, 6); m.put('sign', 3, 20, { two: 1 }); m.put('lamp', 26, 17); m.put('lamp', 52, 18); m.put('torch', 60, 20); m.put('torch', 70, 24);
+    m.woods(['autumn', 'oak', 'autumn'], .09, { on: ['dry'], keep: [[58, 18, 16, 12], [0, 18, 74, 7], [35, 3, 5, 9], [55, 5, 9, 14], [34, 30, 8, 8]] }); m.woods(['autumn', 'elm'], .55, { on: ['dry'], z: 42, d: 4 }); m.woods(['autumn', 'oak'], .5, { on: ['dry'], z: 0, d: 3, keep: [[34, 0, 10, 4]] }); m.woods(['bushA'], .04, { on: ['dry'], keep: [[58, 18, 16, 12]] }); m.grass('drytuft', .7, { clump: 1 }); m.grass('drytuft', .2); m.grass('flowerR', .4, { clump: 1, on: ['dry'] }); m.grass('flowerB', .25, { clump: 1, on: ['dry'] });
+    m.put('volcano', 60, -80, { free: 1, y: -6, h: 38, r: 40 }); m.put('range', 30, -40, { free: 1, y: -4, w: 140, n: 12, h: 16, seed: 8 }); m.block(0, 0, 74, 1); m.block(0, 45, 74, 1); m.block(73, 0, 1, 46); m.block(0, 0, 1, 20); m.block(0, 25, 1, 21);
+    m.spawn('west', 2, 22, 'e').spawn('boss', 62, 24, 'e'); m.exit('mill', 'east', 0, 20, 1, 5, { label: '磨坊渡' });
+    m.foe('w1', 18, 21).foe('w2', 30, 21).foe('w2', 23, 29).foe('w3', 45, 21).foe('w3', 50, 27).foe('w1', 37, 8).foe('w3', 57, 10); m.chest('a', 40, 34, 'potion*2').chest('b', 30, 38, 'c_wheat').chest('c', 41, 5, 'gold*120').chest('d', 66, 7, 'c_ring'); m.trig('straw', 60, 18, 2, 14, { once: 1 });
+    m.cam(58, 0, 16, 13, { pitch: .3, dist: 26, oy: 3.5 }); m.cam(30, 0, 14, 9, { pitch: .34, dist: 25, oy: 3 });
+    return m;
+  },
+};

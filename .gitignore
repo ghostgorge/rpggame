@@ -1,0 +1,6 @@
+node_modules/
+release/
+shots/
+desktop/game/
+desktop/*.syso
+*.log
