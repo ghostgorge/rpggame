@@ -44,7 +44,7 @@ export class MapB {
   light(x, y, z, c = '#ffb060', i = 10, r = 8) { this.lights.push([x, y, z, c, i, r]); return this; }
   corners(i, j) { const k = this.i(i, j), h = this.H[k], R = this.R[k]; if (!R) return [h, h, h, h]; const l = this.LO[k], u = this.HI[k]; return R === N ? [u, u, l, l] : R === SO ? [l, l, u, u] : R === W ? [u, l, l, u] : [l, u, u, l]; } // 顺序：西北 东北 东南 西南
   hAt(x, z) { if (this.smooth) return this.smooth(x, z); const i = clamp(Math.floor(x), 0, this.w - 1), j = clamp(Math.floor(z), 0, this.d - 1), k = this.i(i, j); if (!isNaN(this.K[k])) return this.K[k]; if (!this.R[k]) return this.H[k]; const c = this.corners(i, j), u = clamp(x - i), v = clamp(z - j); return (c[0] * (1 - u) + c[1] * u) * (1 - v) + (c[3] * (1 - u) + c[2] * u) * v; }
-  blocked(x, z) { const i = Math.floor(x), j = Math.floor(z); return !this.ok(i, j) || this.B[this.i(i, j)] > 0; }
+  blocked(x, z) { const i = Math.floor(x), j = Math.floor(z); if (!this.ok(i, j) || this.B[this.i(i, j)] > 0) return true; if (this.gates) for (const g of this.gates) if (!g.open && i >= g.x && i < g.x + g.w && j >= g.z && j < g.z + g.d) return true; return false; }
   /** 从 (x,z) 走到 (nx,nz) 行不行（带身体半径） */
   can(x, z, nx, nz, r = .27) { const h = this.hAt(x, z); for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { if (this.blocked(nx + a, nz + b)) return false; if (!this.smooth && Math.abs(this.hAt(nx + a, nz + b) - h) > .5) return false; } return true; }
 }
