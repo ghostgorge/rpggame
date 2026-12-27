@@ -9,7 +9,9 @@
     "dev": "node tools/build.mjs --serve",
     "test": "node --test test/*.test.mjs",
     "sim": "node tools/sim.mjs",
-    "e2e": "node test/e2e.mjs"
+    "e2e": "node test/e2e.mjs",
+    "desktop": "node tools/build.mjs && node desktop/build.mjs",
+    "font": "sh tools/font.sh"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -57,7 +57,7 @@ export const M5 = {
   /** 路边营地：所有营火戏都在这里演 */
   fireside() {
     const m = new MapB('fireside', { w: 34, d: 28, name: '', env: 'night', ground: 'grass', h0: 1, music: 'sad', safe: 1, pitch: .42, dist: 17, nowarp: 1 }); m.lift(3, 0, 0, 34, 7); m.blob(null, 5, 8, 6, 4, .3, 3); m.blob(null, 29, 8, 6, 4, .3, 3); m.blob('dirt', 17, 15, 6, 4, .2); m.put('campfire', 17, 14.6, { free: 1, pot: 1 }); m.block(16, 14, 2, 1); m.put('tent', 9, 10, { c: '#4a6a8a' }); m.put('tent', 22, 10, { c: '#8a5a3a' }); m.many('log', [[12, 15], [20, 15]], { pass: 1 }); m.many('barrel', [[13, 11]]); m.put('crate', 21, 13);
-    m.woods(['pine', 'oak', 'elm'], .35, { on: ['grass'], keep: [[8, 9, 19, 14]] }); m.grass('tuft', .7, { clump: 1 }); m.grass('flowerB', .3, { clump: 1 }); m.put('range', 17, -30, { free: 1, y: 0, w: 120, n: 9, h: 24, seed: 3 }); m.put('volcano', 24, -84, { free: 1, y: -4, h: 54, r: 46 }); m.spawn('fire', 17, 18, 'n'); return m;
+    m.woods(['pine', 'oak', 'elm'], .35, { on: ['grass'], keep: [[8, 9, 19, 14]] }); m.grass('tuft', .7, { clump: 1 }); m.grass('flowerB', .3, { clump: 1 }); m.put('range', 17, -30, { free: 1, y: 0, w: 120, n: 9, h: 24, seed: 3 }); m.put('volcano', 24, -84, { free: 1, y: -4, h: 54, r: 46 }); m.spawn('fire', 17, 18, 'n'); m.trees = m.trees.filter(([, x, z]) => !(z > 16.5 && Math.abs(x - 17) < 11)); return m;
   },
   /** 低语林（支线） */
   wood() {

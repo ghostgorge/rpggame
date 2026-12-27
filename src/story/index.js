@@ -18,4 +18,4 @@ export const STORY = {
   level: (S, m) => { const v = LV[m]; return typeof v === 'function' ? v(S) : v || 3; },
 };
 /** 各地怪物等级。沼泽和矿谷谁先谁后由玩家定，后去的那边更强 */
-const LV = { wheat: 3, crypt: 6, fen: S => S.fl.order === 'iron' ? 12 : 9, abbey: S => S.fl.order === 'iron' ? 12 : 9, shaft: S => S.fl.order === 'iron' ? 9 : 12, pass: 15, rook: 15, rookhall: 15, camp: 15, ash: 18, lair: 21, summit: 21, wood: 10, port: 13, world: 4 };
+const LV = { wheat: 3, crypt: 6, fen: S => S.fl.order === 'iron' ? 12 : 9, abbey: S => S.fl.order === 'iron' ? 12 : 9, shaft: S => S.fl.order === 'iron' ? 9 : 12, pass: 15, rook: 15, rookhall: 15, camp: 15, ash: 17, lair: 18, summit: 18, wood: 10, port: 13, world: S => S.fl.fork3 ? 15 : S.fl.fen_done && S.fl.iron_done ? 12 : S.fl.fen_done || S.fl.iron_done ? 10 : S.fl.c2 ? 7 : 4 };

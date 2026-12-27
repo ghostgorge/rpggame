@@ -9,7 +9,9 @@ export const leave = (S, id) => { S.party = S.party.filter(k => k !== id); };
 export const full = h => { const s = stats(h); h.hp = s.hp; h.sp = s.sp; };
 export const healAll = S => S.party.forEach(k => full(S.heroes[k]));
 /** 给经验，返回升级结果 [{h, from, to, learn:[技能]}] */
-export function addExp(S, n, ids = S.party) { const out = []; for (const id of ids) { const h = S.heroes[id], st = stats(h); if (h.lv >= LVMAX) continue; h.xp += Math.round(n * (1 + (st.exp || 0))); const from = h.lv; while (h.lv < LVMAX && h.xp >= need(h.lv)) { h.xp -= need(h.lv); h.lv++; } if (h.lv > from) { const s2 = stats(h); h.hp = Math.min(s2.hp, (h.hp || 0) + s2.hp - st.hp + Math.round(s2.hp * .25)); h.sp = Math.min(s2.sp, (h.sp || 0) + s2.sp - st.sp + Math.round(s2.sp * .25)); out.push({ id, from, to: h.lv, a: st, b: s2, learn: LEARN[id].filter(([l]) => l > from && l <= h.lv).map(q => q[1]) }); } } return out; }
+/** 落后于敌人的角色多拿经验（每差一级 +16%，最多两倍），超过太多的少拿：不刷怪也跟得上，刷怪也不会碾压 */
+export const catchup = (lv, flv) => flv === undefined ? 1 : lv < flv ? Math.min(2, 1 + (flv - lv) * .16) : lv > flv + 2 ? .5 : 1;
+export function addExp(S, n, ids = S.party, flv) { const out = []; for (const id of ids) { const h = S.heroes[id], st = stats(h); if (h.lv >= LVMAX) continue; h.xp += Math.round(n * (1 + (st.exp || 0)) * catchup(h.lv, flv)); const from = h.lv; while (h.lv < LVMAX && h.xp >= need(h.lv)) { h.xp -= need(h.lv); h.lv++; } if (h.lv > from) { const s2 = stats(h); h.hp = Math.min(s2.hp, (h.hp || 0) + s2.hp - st.hp + Math.round(s2.hp * .25)); h.sp = Math.min(s2.sp, (h.sp || 0) + s2.sp - st.sp + Math.round(s2.sp * .25)); out.push({ id, from, to: h.lv, a: st, b: s2, learn: LEARN[id].filter(([l]) => l > from && l <= h.lv).map(q => q[1]) }); } } return out; }
 export function give(S, id, n = 1) { if (id === 'gold') { S.gold += n; return; } if (!ITEMS[id]) throw new Error('没有道具 ' + id); S.bag[id] = (S.bag[id] || 0) + n; if (S.bag[id] <= 0) delete S.bag[id]; }
 export const SLOT = { w: '武器', a: '防具', c: '饰品', c2: '饰品' };
 export const fits = (id, h, slot) => { const it = ITEMS[id]; return it && it.k === (slot === 'c2' ? 'c' : slot) && (!it.who || it.who === h.id); };
