@@ -50,3 +50,15 @@ export class MapB {
 }
 /** 从起点能走到的所有格子 */
 export function reach(m, sx, sz) { const seen = new Uint8Array(m.w * m.d), q = [[Math.floor(sx), Math.floor(sz)]]; if (m.blocked(sx, sz)) return seen; seen[m.i(...q[0])] = 1; while (q.length) { const [x, z] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + b; if (!m.ok(X, Z) || seen[m.i(X, Z)]) continue; let ok = true, cx = x + .5, cz = z + .5; for (let s = 1; s <= 8 && ok; s++) { const nx = x + .5 + a * s / 8, nz = z + .5 + b * s / 8; if (!m.can(cx, cz, nx, nz)) ok = false; cx = nx; cz = nz; } if (ok) { seen[m.i(X, Z)] = 1; q.push([X, Z]); } } } return seen; }
+
+/** 开路：从第一个出生点出发，目标被树挡住时，沿挡得最少的一条路把树移走 */
+export function carve(m) {
+  const key = (x, z) => m.i(Math.floor(x), Math.floor(z)), at = new Map(); m.trees.forEach(t => { const k = key(t[1], t[2]); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }); const n = m.w * m.d, S = Object.values(m.spawns)[0]; if (!S) return m;
+  const gone = new Set(), clear = k => { for (const t of at.get(k) || []) gone.add(t); at.delete(k); m.B[k] = 0; }; for (const s of Object.values(m.spawns)) if (at.has(key(s[0], s[1]))) clear(key(s[0], s[1])); for (const g of m.gates || []) g.open = true;
+  const dist = new Float64Array(n).fill(1e9), from = new Int32Array(n).fill(-1), s0 = key(S[0], S[1]), B = [[s0]]; dist[s0] = 0;
+  const free = k => !m.B[k] || at.has(k), hh = (x, z) => m.hAt(x, z);
+  for (let c = 0; c < B.length; c++) { const q = B[c] || []; for (let a = 0; a < q.length; a++) { const k = q[a]; if (dist[k] < c) continue; const x = k % m.w, z = k / m.w | 0; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Z = z + dz; if (!m.ok(X, Z)) continue; const j = m.i(X, Z); if (!free(j) || Math.abs(hh(x + .5 + dx * .49, z + .5 + dz * .49) - hh(x + .5 + dx * .51, z + .5 + dz * .51)) > .5) continue; const d = c + (at.has(j) ? 1 : 0); if (d < dist[j]) { dist[j] = d; from[j] = k; (B[d] ||= []).push(j); } } } }
+  const go = (x, z, r, w = 0, h = 0) => { let b = -1; const see = k => { if (dist[k] < 1e9 && (b < 0 || dist[k] < dist[b])) b = k; }; if (w) m.each(x, z, w, h, see); else m.each(Math.floor(x - r), Math.floor(z - r), 2 * r + 1, 2 * r + 1, (k, i, j) => { if (Math.hypot(i + .5 - x, j + .5 - z) <= r) see(k); }); for (let k = b, q = 0; k >= 0 && q < 9999; k = from[k], q++) if (at.has(k)) clear(k); };
+  for (const s of Object.values(m.spawns)) go(s[0], s[1], .5); for (const e of m.exits) go(e.x, e.z, 0, e.w, e.d); for (const c of m.chests) go(c.x, c.z, 1.2); for (const w of m.ways) go(w.x, w.z, 1.8); for (const l of m.looks) go(l.x, l.z, 1.4); for (const f of m.foes) { m.each(f.x - 1, f.z - 1, 2, 2, k => { if (at.has(k)) clear(k); }); go(f.x, f.z, .5); } for (const t of m.trigs) go(t.x + t.w / 2, t.z + t.d / 2, 1.6);
+  for (const g of m.gates || []) g.open = false; if (gone.size) m.trees = m.trees.filter(t => !gone.has(t)); return m;
+}
