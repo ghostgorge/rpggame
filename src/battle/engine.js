@@ -59,6 +59,8 @@ export class Battle {
     if (fl && t.hp <= 1 && !this.final) { this.final = 1; yield { e: 'floor', t }; }
     if (t.side === 'h' && t.id === 'garrett' && (t.gd || t.st.taunt) && !t.gotbp && t.bp < BPMAX) { t.bp++; t.gotbp = 1; yield { e: 'bp', t, d: 1 }; }
   }
+  /** 直接打出破绽（剧情用） */
+  *crack(t) { if (t.broken || t.hp <= 0) return; t.sh = 0; t.broken = 2; this.log.breaks++; const c = !!t.charge; t.charge = null; this.q = this.q.filter(q => q.u !== t); yield { e: 'break', t, cut: c }; }
   *phase(t) { const p = t.F.ph[t.ph++]; if (p.weak) { t.weak = [...p.weak]; if (t.seen) t.seen.length = 0; } if (p.sh) { t.msh = p.sh; if (!t.broken) t.sh = p.sh; } if (p.mv) { t.mv = p.mv; t.last = null; } t.charge = null; t.cd = 1; for (const q of this.q) if (q.u === t && q.in) q.in = this.plan(t); yield { e: 'phase', t, p, n: t.ph }; if (p.st) yield* this.status(t, p.st); if (p.sum) for (const id of p.sum) yield* this.summon(id); }
   *summon(id) { if (this.foes.length >= 4) return; const f = this.see(foe(id, this.lv, this.F.length)); f.add = 1; this.F.push(f); yield { e: 'summon', t: f }; }
   *fall(t, u, type) {

@@ -27,7 +27,8 @@ export class BattleView {
       if (!b.over) await this.play(b.endRound());
     } return this.finish();
   }
-  autoAct(u) { const a = this.b.auto(u, .6); if (this.b.final && u.id === 'garrett' && this.o.draw) return { k: 'draw' }; return a; }
+  drawer(u) { const b = this.b; return b.final && this.o.draw && (u.id === 'garrett' || !b.H.some(h => h.id === 'garrett')); }
+  autoAct(u) { if (this.drawer(u)) return { k: 'draw' }; if (this.o.canTalk?.(this.b, u)) return { k: 'talk' }; return this.b.auto(u, .6); }
   async play(gen) { let v; for (; ;) { const r = gen.next(v); if (r.done) return r.value; v = await this.show(r.value); } }
   async back(u) { const a = this.A.get(u); if (!a || u.hp <= 0) return; const p = a.obj.position, [x, z] = a.home; if (Math.hypot(p.x - x, p.z - z) > .1) { const sx = p.x, sz = p.z, sy = p.y; if (a.rig.anims.run && !a.once) a.set('run'); await this.g.tween(.2, k => { const e = ease(k); p.set(lerp(sx, x, e), lerp(sy, 1, e) + Math.sin(k * Math.PI) * .35, lerp(sz, z, e)); }); } if (!a.once) this.pose(u); this.home(); }
   /** 待机姿势：随状态变化 */
@@ -46,6 +47,7 @@ export class BattleView {
       case 'st': { const a = A(e.t); if (!e.off) { const [n, , good] = STN[e.k]; this.num(a, n, 'sm', .4 + Math.random() * .3); au.sfx(good ? 'buff' : 'debuff'); this.rise(a, good ? '#ffd870' : '#a878d0'); } this.stz(e.t); if (!e.off) this.tint(e.t); else this.tint(e.t); return g.after(e.off ? 0 : .07); }
       case 'shield': this.num(A(e.t), '护盾 ' + e.d, 'sm'); au.sfx('霜'); this.rise(A(e.t), '#a8dcff'); this.refresh(); return g.after(.05);
       case 'bp': this.num(A(e.t), `蓄力 +${e.d}`, 'sm'); this.refresh(); return g.after(.05);
+      case 'script': return e.run(this);
       case 'break': return this.breakFx(e.t, e.cut);
       case 'recover': { const a = A(e.t); a.hidden.clear(); this.pose(e.t); this.refresh(); this.num(a, '外壳复原', 'sm'); return g.after(.12); }
       case 'tick': { const a = A(e.t); this.num(a, e.d, e.t.side === 'h' ? 'me' : ''); a.u.uFlashC.value.set(e.k === 'burn' ? '#ff8030' : '#a050d0'); a.u.uFlash.value = .7; if (e.k === 'burn') this.f.parts.burst(a.obj.position.x, a.obj.position.y + .8, a.obj.position.z, 10, { c: ['#ffd860', '#ff6a20'], add: 1, k: 2, g: -3, sp: 1, life: .6 }); au.sfx('火', {}); this.refresh(); return g.after(.2); }
@@ -133,7 +135,7 @@ export class BattleView {
   async command(u) {
     const g = this.g, b = this.b, a = this.A.get(u), ui = g.ui; g.audio.sfx('turn'); a.set('ready'); const [hx, hz] = a.home; g.tween(.14, k => { a.obj.position.x = hx - .75 * k; }); this.cam({ at: [19.1, 12.7, 1], dist: 19.7 }, 5); const box = el('cmd pan'); this.el.append(box); this.cmdE = box; this.cmdU = u; const list = el(''), bst = el('bst'); box.append(list, bst); const tip = el('tipb'); this.el.append(tip); let at = this.mem?.[u.id] || 0, res; void hz;
     const mx = () => Math.min(BOOST, u.bp), sb = n => { n = clamp(n, 0, mx()); if (n === this.boost) { if (n >= mx()) g.audio.sfx('no'); return; } if (n > this.boost) { g.audio.sfx('boost', { n }); this.ringfx(a, 0); a.set('boost'); } else { g.audio.sfx('back'); if (!n) a.set('ready'); } this.boost = n; db(); this.refresh(u); }, db = () => { bst.innerHTML = `<span class="btn">Q－</span>蓄力 ${this.boost ? '×' + this.boost : '—'}<span class="btn">E＋</span>`; const [x, y] = bst.querySelectorAll('.btn'); x.onclick = e => { e.stopPropagation(); sb(this.boost - 1); }; y.onclick = e => { e.stopPropagation(); sb(this.boost + 1); }; }, keys = { r: () => { sb(this.boost + 1); }, l: () => { sb(this.boost - 1); } }; db();
-    const draw = b.final && this.o.draw && u.id === 'garrett', items = Object.keys(b.bag).filter(k => ITEMS[k]?.k === 'use'), talk = this.o.canTalk?.(b, u);
+    const draw = this.drawer(u), items = Object.keys(b.bag).filter(k => ITEMS[k]?.k === 'use'), talk = this.o.canTalk?.(b, u);
     const M = [draw ? { html: '<b style="color:#ffd860">拔剑</b>', k: 'draw', d: '剑就在那里。它一直都在。' } : { html: `攻击 ${ty(u.t, 1)}`, k: 'atk', d: '普通攻击。每用 1 点蓄力，多打一下。回复少量灵力。' }, { html: '技能', k: 'skill', d: '蓄力能让技能更强、效果更久。' }, ...(talk ? [{ html: '<b style="color:#8ad8ff">说话</b>', k: 'talk', d: '对龙身体里的那个人说话。' }] : []), { html: '防御', k: 'guard', d: '伤害减半，回复灵力，下一回合先动。加雷特挡下攻击会多攒 1 点蓄力。' }, { html: '道具', k: 'item', off: items.length ? 0 : '没有能用的道具' }, ...(b.bench.length ? [{ html: '换人', k: 'swap', off: u.swapped || !b.bench.some(h => h.hp > 0) ? '现在不能换' : 0, d: '换上待命的同伴，新上来的人马上行动。' }] : []), ...(b.noflee ? [] : [{ html: '逃跑', k: 'flee', d: '多半能成功。' }])];
     while (!res) {
       const i = await ui.pick(list, M, { at, back: false, keys, keep: 1, onMove: it => { tip.innerHTML = it.d || ''; } }), k = M[i].k; at = i; (this.mem ||= {})[u.id] = i > 1 ? 0 : i; if (k === 'guard' || k === 'flee' || k === 'draw' || k === 'talk') res = { k };

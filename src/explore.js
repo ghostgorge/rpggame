@@ -1,5 +1,5 @@
 // 探索：走路手感、同伴跟随、互动、明雷、出入口
-import { getMap, mapInfo } from './world/maps.js'; import { Field } from './world/field.js'; import { DIR } from './game.js'; import { el } from './ui/ui.js'; import { FOES, GROUPS } from './data/foes.js'; import { STORY, goalOf } from './story/index.js'; import { clamp, lerp, ease, hash, TAU } from './util.js';
+import { getMap, mapInfo } from './world/maps.js'; import { Field } from './world/field.js'; import { DIR } from './game.js'; import { el } from './ui/ui.js'; import { FOES, GROUPS } from './data/foes.js'; import { STORY, goalOf } from './story/index.js'; import { nextExit } from './story/route.js'; import { clamp, lerp, ease, hash, TAU } from './util.js';
 const SURF = { snow: 'snow', ice: 'stone', grass: 'grass', lush: 'grass', dry: 'grass', marsh: 'grass', dark: 'grass', autumn: 'grass', alpine: 'grass', farm: 'grass', plank: 'wood', plankV: 'wood', carpet: 'grass', mud: 'water' };
 const angTo = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 export class Explore {
@@ -75,6 +75,5 @@ export class Explore {
     let i = 0; for (const n of this.npc.values()) if (n.mark?.(this.S) && !(G?.n === n)) { const p = n.a.obj.position, q = g.project(p.x, p.y + 2.1 * this.sc, p.z); if (q.x < 0 || q.x > g.w || q.y < 0 || q.y > g.h) continue; let e = this.sideM[i]; if (!e) { e = el('mark side'); this.hud.append(e); this.sideM.push(e); } e.style.display = ''; e.style.left = q.x + 'px'; e.style.top = q.y + 'px'; i++; } for (; i < this.sideM.length; i++) this.sideM[i].style.display = 'none';
   }
 }
-/** 地图之间的路：从 a 到 b 下一步走哪个出口 */
-export function nextExit(a, b, S) { const seen = new Set([a]), q = [[a, null]]; while (q.length) { const [m, first] = q.shift(); for (const e of mapInfo(m).exits) { if (seen.has(e.to) || (S && STORY.exit[m + '>' + e.to]?.(S))) continue; let ok = true; try { mapInfo(e.to); } catch { ok = false; } if (!ok) continue; const f = first || e; if (e.to === b) return f; seen.add(e.to); q.push([e.to, f]); } } return null; }
+export { nextExit };
 void hash;

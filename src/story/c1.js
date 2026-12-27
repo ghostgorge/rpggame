@@ -1,5 +1,5 @@
 // 序章、第一章：磨坊渡
-import { GEAR0 } from '../state.js';
+import { GEAR0 } from '../state.js'; import { debt, mail } from './side.js';
 const ch0 = '序章', ch = '第一章　磨坊渡';
 export const steps = {
   c1_wake: { ch, t: '下楼，出门看看', map: 'mill', at: [13, 24] },
@@ -51,14 +51,14 @@ const AFTER = { farmer: 'farmer:sad|我的地。我的地啊。', farmwife: 'far
 export const env = { mill: S => P(S, 'c1_back') && !S.fl.c2 ? 'dusk' : undefined }, music = { mill: S => S.m === 'c1_wheat' ? 'tense' : null };
 export const npc = {
   inn: [
-    { id: 'inn', cast: 'inn', x: 12.5, z: 4.5, h: 2, r: 2.4, async talk(g) { const S = g.S; if (before(S, 'c1_fair')) return g.say('inn|门在你身后。放心，太阳不咬人。'); if (S.m === 'c1_wheat') return g.say('inn:shock|杯子全在抖！你快去看看外面！'); const i = await g.ask('inn|要住一晚吗？英雄不要钱。', ['住一晚', '不了，谢谢']); if (i === 0) await g.sleepAt(0, P(S, 'c1_go') ? 'inn:smile|早。今天没有做梦吧？' : ''); } },
+    { id: 'inn', cast: 'inn', x: 12.5, z: 4.5, h: 2, r: 2.4, async talk(g) { const S = g.S; if (await debt(g, 'inn')) return; if (before(S, 'c1_fair')) return g.say('inn|门在你身后。放心，太阳不咬人。'); if (S.m === 'c1_wheat') return g.say('inn:shock|杯子全在抖！你快去看看外面！'); const i = await g.ask('inn|要住一晚吗？英雄不要钱。', ['住一晚', '不了，谢谢']); if (i === 0) await g.sleepAt(0, P(S, 'c1_go') ? 'inn:smile|早。今天没有做梦吧？' : ''); } },
     { id: 'drunk', cast: 'soldier', x: 5.6, z: 7.7, dir: 'w', anim: 'sit', still: 1, async talk(g) { await g.say(`soldier|四年前的白冬，我在王都当差。四千人。一个晚上接一个晚上。
 soldier|后来有了火晶，冬天就不死人了。所以我敬女王一杯。
 soldier|也敬你一杯。龙死了，矿才挖得安稳。`); } },
   ],
   mill: [
     { id: 'mayor', cast: 'mayor', x: 28.4, z: 21.7, dir: 's', async talk(g) { if (g.S.m === 'c1_fair') return fair(g); if (g.S.m === 'c1_wheat') return g.say('mayor:shock|麦田！先去看麦田！求你了！'); await g.say('mayor:sad|铜像……要不要先盖块布？'); } },
-    ...crowd.map(([c, x, z, dir]) => ({ id: c, cast: c, x, z, dir, talk: g => g.say(P(g.S, 'c1_wheat') ? AFTER[c] : LINE[c]) })),
+    ...crowd.map(([c, x, z, dir]) => ({ id: c, cast: c, x, z, dir, talk: async g => { if (c === 'oldwoman' && await mail(g, 'mill')) return; await g.say(P(g.S, 'c1_wheat') ? AFTER[c] : LINE[c]); } })),
     { id: 'tom', cast: 'tom', x: 24.6, z: 28.6, dir: 'n', wander: 1.4, fast: 1.6, mark: S => S.party.length > 1 && !S.q.tom || S.fl.truth && S.q.tom === 1, async talk(g) { const S = g.S; if (before(S, 'c1_wheat')) return g.say('tom:smile|我今天是勇士！你要不要演龙？\ngarrett:smile|改天。'); if (S.fl.truth && S.q.tom === 1) { await g.say(`tom|你知道了吗？
 garrett|知道了。
 garrett:sad|疼。很疼。疼了很多很多年。
@@ -71,7 +71,7 @@ garrett:sad|……
 tom|你说你不记得了。那你什么时候能想起来？
 garrett|我不知道。
 tom|想起来了，要告诉我。`); g.quest('tom', 1); } else await g.say('tom|想起来了吗？\ngarrett|还没有。\ntom|那我再等等。'); } },
-    { id: 'pip', cast: 'pip', x: 22.2, z: 28.8, dir: 's', anim: 'idle', if: S => before(S, 'c1_wheat'), async talk(g) { await g.say(`pip:laugh|哟，本人来了！我正调弦呢。别紧张，还是那四节。
+    { id: 'pip', cast: 'pip', x: 22.4, z: 29.6, dir: 's', anim: 'idle', if: S => before(S, 'c1_wheat'), async talk(g) { await g.say(`pip:laugh|哟，本人来了！我正调弦呢。别紧张，还是那四节。
 garrett:cold|你能不能写点别的。
 pip:smile|全国都爱听，我有什么办法。`); } },
     { id: 'messenger', cast: 'messenger', x: 25.5, z: 40.5, dir: 'n', if: S => S.m === 'c1_back' || S.m === 'c1_go', async talk(g) { if (g.S.m === 'c1_back') return letter(g); await g.say('messenger|陛下在等。沿着大路一直往北，看见白墙就是了。'); } },

@@ -20,7 +20,7 @@ export const M2 = {
     m.put('range', 38, -58, { free: 1, y: -2, w: 180, n: 12, h: 42, seed: 6 }); m.block(0, 69, 34, 1); m.block(42, 69, 34, 1); m.way('白鹿城', 29, 43);
     m.spawn('south', 37, 66, 'n').spawn('gate', 37, 5, 's').spawn('way', 31, 45).spawn('side', 71, 27, 'w'); m.exit('world', 'castle', 34, 69, 8, 1, { label: '温特兰大地' }); m.exit('hall', 'south', 36, 2, 4, 1, { label: '白鹿堡', door: 1 });
     m.cam(18, 0, 42, 17, { pitch: .2, dist: 33, oy: 7.5 }); m.cam(28, 17, 20, 13, { pitch: .34, dist: 27, oy: 4 }); m.cam(28, 56, 20, 14, { pitch: .3, dist: 28, oy: 4.4 }); m.cam(28, 51, 20, 5, { pitch: .78, dist: 24 });
-    return m;
+    m.look(45.5, 45, 'board', { r: 1.8 }); return m;
   },
   hall() {
     const m = new MapB('hall', { w: 58, d: 48, name: '白鹿堡·王座厅', env: 'hall', inside: { wall: 'castle', h: 6.2, trim: 'stone' }, music: 'castle', safe: 1, pitch: .5 });

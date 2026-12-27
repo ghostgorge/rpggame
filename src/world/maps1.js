@@ -26,7 +26,7 @@ export const M1 = {
     m.spawn('start', 25, 31, 'n').spawn('south', 26, 46, 'n').spawn('east', 56, 22, 'w').spawn('inn', 12, 23, 's').spawn('home', 54, 31, 's').spawn('way', 23, 38);
     m.exit('world', 'mill', 24, 49, 5, 1, { label: '温特兰大地' }); m.exit('wheat', 'west', 59, 21, 1, 3, { label: '金穗麦田' }); m.exit('inn', 'door', 12, 22, 2, 1, { door: 1, label: '酒馆“最后一杯”' });
     m.cam(18, 13, 16, 8, { pitch: .4, dist: 24, oy: 2.6 }); m.cam(46, 0, 14, 12, { pitch: .34, dist: 25, oy: 3 });
-    return m;
+    m.look(21, 20, 'board', { r: 1.8 }); return m;
   },
   inn() {
     const m = new MapB('inn', { w: 18, d: 14, name: '酒馆“最后一杯”', env: 'room', inside: { wall: 'plaster', h: 3.6 }, music: 'town', safe: 1, edge: 9 });

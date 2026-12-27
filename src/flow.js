@@ -39,6 +39,8 @@ Object.assign(G, {
   learn(id, sk) { learnSk(this.S, id, sk); this.sfx('level'); this.ui.toast(`${this.cast(id).name} 学会了「${SK[sk].n}」`, 3.6, 'gold'); },
   /** 旅行日志记一笔 */
   note(id) { if (!(this.S.log ||= []).includes(id)) { this.S.log.push(id); this.ui.toast('旅行日志写下了新的一页', 2.4); } },
+  /** 皮普当面把旅行日志划掉重写 */
+  rewriteLog() { return Menu.rewriteLog(this); },
   gate(flag) { this.on(flag); for (const g of this.ex.gateO) if (g.q.flag === flag) { g.q.open = true; if (g.d) { const o = g.d.obj, y = o.position.y; this.tween(.9, k => { o.position.y = y - 3.2 * ease(k); if (k === 1) g.d.kill(); }, true); } } this.sfx('quake'); this.shake(3, 1); return this.wait(1); },
   /** 找回一段记忆：黑白的回忆 + 一个新招式 */
   async echo(id) { const E = ECHO[id], S = this.S; if (S.fl['echo_' + id]) return; S.fl['echo_' + id] = 1; const m = this.audio.now; this.music('fifth'); this.sfx('glass'); this.shake(2, .6); this.flash(1, '#fff4e0', 1.2); await this.tween(.8, k => { this.fx.sat = -k; }, true); await this.ui.card(E.t, { cls: 'echo' }); if (E.run) await E.run(this); await this.tween(.8, k => { this.fx.sat = -1 + k; }, true); this.fx.sat = 0; if (E.sk) this.learn('garrett', E.sk); this.music(m); },
