@@ -8,7 +8,7 @@ Object.assign(G, {
   /** 跑一段剧情：期间玩家不能走动 */
   async run(f) { this.busy++; const x = this.ex; x.vx = x.vz = 0; try { await f(this); } catch (e) { if (e !== 'STOP') { console.error(e); throw e; } } finally { this.busy = Math.max(0, this.busy - 1); if (!this.busy) this.relax(); } },
   /** 一段剧情结束：镜头、站位还给玩家 */
-  relax() { if (this.field) this.field.cine = null; const x = this.ex; if (x?.F) for (const a of x.F) { if (a.free) { a.free = 0; } a.pose = 0; } if (x) { x.pose = 0; x.lock = 1; x.goal?.(); x.safe = Math.max(x.safe, .8); } },
+  relax() { if (this.field) this.field.cine = null; const x = this.ex; if (x?.F) for (const a of x.F) { if (a.free) { a.free = 0; } a.pose = 0; } if (x) { x.pose = 0; x.lock = 1; x.goal?.(); x.safe = Math.max(x.safe, .8); } setTimeout(() => { if (!this.busy && this.mode === x && this.fx.fade < .99) this.fade(0, .4); }, 80); },
   say(s, o) { return this.ui.say(s, o); }, ask(q, o, p) { return this.ui.ask(q, o, p); },
   speak(who, on) { if (!who || this.mode?.name !== 'field') return; const a = this.who(who, 1); if (!a || a.once || a.keep) return; if (on) { a.pre = a.anim; if (a.rig.anims.talk && ['idle', 'talk', 'walk', 'run'].includes(a.anim)) a.set('talk'); } else if (a.anim === 'talk') a.set(a.pre && a.pre !== 'talk' && a.pre !== 'walk' && a.pre !== 'run' ? a.pre : 'idle'); },
   who(id, soft) { const x = this.ex; if (id === 'me' || id === x.P?.id2) return x.P; const n = x.npc.get(id); if (n) return n.a; const f = x.F.find(a => a.id2 === id); if (f) return f; for (const q of x.npc.values()) if (q.cast === id) return q.a; if (!soft) throw new Error('场上没有 ' + id); return null; },
@@ -48,7 +48,7 @@ Object.assign(G, {
   // ———— 地图与旅行
   async travel(map, at, o = {}) { const x = this.ex; if (x.frozen) return; x.frozen = 1; this.busy++; try { await this.ui.fade(1, .22); const m = await x.load(map, at, o); this.camOff(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); void m; this.fx.fade = 1; } finally { x.frozen = 0; this.busy--; } await this.ui.fade(0, .3); this.auto(); const e = STORY.enter[map]?.(this.S); if (e) await this.run(e); },
   /** 剧情里换地图（不淡入，由脚本自己控制） */
-  async goto(map, at, o = {}) { await this.ui.fade(1, .35); await this.ex.load(map, at, { quiet: 1, ...o }); this.relax(); await this.ui.fade(0, .45); },
+  async goto(map, at, o = {}) { await this.ui.fade(1, .35); await this.ex.load(map, at, { quiet: 1, ...o }); this.fx.fade = 1; this.relax(); await this.ui.fade(0, .45); },
   async waystone(w) { const S = this.S; S.lastWay = w.id; if (!S.ways[w.id]) { S.ways[w.id] = 1; this.sfx('save'); this.ui.toast(`路碑已点亮 · ${w.name}`, 3, 'gold'); } this.sfx('save'); healAll(S); S.dead = {}; const p = this.ex.P.obj.position; this.ex.P.play('cheer', { speed: 1.4 }); for (let i = 0; i < 26; i++) this.field.parts.put({ x: p.x + (Math.random() - .5) * 2, y: p.y, z: p.z + (Math.random() - .5), vy: 1.4 + Math.random() * 2, vx: 0, vz: 0, life: 1, s: .08, c0: '#8ad8ff', k: 2, add: 1, wait: Math.random() * .3 }); this.auto(w); const N = STORY.camp?.(S); const L = ['传送到别处', '存档', ...(N ? ['在这里过夜（和同伴说说话）'] : []), '离开']; await this.wait(.3); const i = await this.ask('|体力和灵力都恢复了。', L, { back: true }); if (i === 0) { const t = await Menu.worldmap(this, true); if (t) { await this.wait(.05); this.after(0, true).then(() => this.travel(t, 'way')); } } else if (i === 1) await Menu.saves(this, 'save'); else if (N && i === 2) await N(this); },
   auto(w) { if (this.S.party.length && !this.S.fl.prologue_live) saveTo(this.S, 'auto', mapInfo(this.S.map).name || (w?.name) || '旅途中'); },
   // ———— 开战
@@ -71,7 +71,7 @@ Object.assign(G, {
   },
   // ———— 商店、旅店、过夜
   shop(id) { return Menu.shop(this, id); },
-  async sleepAt(cost, say) { const S = this.S; if (cost && S.gold < cost) { await this.say('|钱不够。'); return false; } if (cost) { S.gold -= cost; this.sfx('coin'); } await this.ui.fade(1, .6); healAll(S); S.dead = {}; this.sfx('save'); await this.wait(.8); await this.ui.fade(0, .6); if (say) await this.say(say); this.auto(); return true; },
+  async sleepAt(cost, say) { const S = this.S; if (cost && S.gold < cost) { await this.say('|钱不够。'); return false; } if (cost) { S.gold -= cost; this.sfx('coin'); } await this.ui.fade(1, .6); healAll(S); S.dead = {}; this.sfx('save'); await this.wait(.8); this.fx.fade = 1; await this.ui.fade(0, .6); if (say) await this.say(say); this.auto(); return true; },
   openMenu(tab) { return this.run(() => Menu.menu(this, tab)); },
   worldmap(pick) { return Menu.worldmap(this, pick); },
   // ———— 开始、读档、标题

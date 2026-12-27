@@ -22,7 +22,7 @@ pip:smile|我在这儿唱过一整个冬天。你看，家家窗户里都是红�
   hall: S => S.m === 'c2_queen' && !S.fl.h_in ? async g => { g.on('h_in'); g.cam({ at: [28.5, 34], dist: 25, pitch: .32, oy: 3, sp: 1 }); await g.wait(1.2); g.cam({ at: [28.5, 14], dist: 25, pitch: .32, oy: 3, sp: .8 }); await g.wait(1.8); await g.say(`pip|没有仪仗，没有乐队。连门口的卫兵都换成了不爱说话的。
 garrett|信上说别告诉任何人。
 pip:smile|那我唱小声一点。`); } : null,
-  crypt: S => S.m === 'c2_crypt' && !S.fl.cr_in ? async g => { g.on('cr_in'); await g.say(`hilda|这里的盔甲是历代骑士留下的。姐姐说，它们会站在自己主人旁边，一直站到生锈。
+  crypt: S => S.m === 'c2_crypt' && S.fl.fun_won ? opened : S.m === 'c2_crypt' && !S.fl.cr_in ? async g => { g.on('cr_in'); await g.say(`hilda|这里的盔甲是历代骑士留下的。姐姐说，它们会站在自己主人旁边，一直站到生锈。
 |离你们最近的一副盔甲，把头转了过来。
 hilda:shock|……她没说过它们会动。
 pip|稻草人，盔甲。里面都是空的。
@@ -31,16 +31,18 @@ garrett|走。图在最里面。`); await g.say('|前面的铁栅栏要拉动两
 const barrier = { if: S => !S.fl.crypt_open, async run(g, q) { const k = 'cr_' + q.id; if (g.has(k)) return g.say('|拉杆已经拉下来了。'); g.on(k); g.anim('me', 'attack', { once: 1 }); g.sfx('door'); g.shake(1, .3); await g.wait(.5); if (g.has('cr_lever1') && g.has('cr_lever2')) { await g.say('|两根拉杆都到底了。远处传来铁链滚动的声音。'); await g.gate('crypt_open'); } else await g.say('|铁链绷紧了一半。还差另一边的那一根。'); } };
 export const trig = {
   'crypt:lever1': barrier, 'crypt:lever2': barrier,
-  'crypt:funeral': { if: S => S.m === 'c2_crypt', async run(g) {
+  'crypt:funeral': { if: S => S.m === 'c2_crypt' && !S.fl.fun_won, async run(g) {
     g.cam({ at: [32, 14], dist: 22, pitch: .34, oy: 2 }); await g.walk('me', [31.5, 18.6]); g.face('me', 'n'); const K = g.add('kn', 'funeral', 32, 14.6, 's', { ghost: 1 }); K.set('sit'); await g.say(`|三口棺材并排放着。中间那口前面，跪着一副黑色的盔甲。
 hilda:shock|那是守灵用的仪仗甲。它一直都是跪着的。
-|它站了起来。`); K.set('ready'); g.sfx('quake'); g.shake(2, .8); await g.wait(.7); await g.say('hilda:angry|让开。那是我姐姐。'); await g.battle('funeral', { bg: 'crypt' }); g.del('kn'); await coffins(g); } },
+|它站了起来。`); K.set('ready'); g.sfx('quake'); g.shake(2, .8); await g.wait(.7); await g.say('hilda:angry|让开。那是我姐姐。'); await g.battle('funeral', { bg: 'crypt' }); g.del('kn'); g.on('fun_won'); await coffins(g); } },
 };
 async function coffins(g) {
   const S = g.S; g.cam({ at: [32, 13.5], dist: 15, pitch: .42 }); await g.say(`|盔甲散在地上，像一件脱下来的衣服。一点红光从领口飘出来，穿过石头，往北边去了。
 hilda|……图应该在姐姐手边。
 hilda:sad|你去拿吧。我在台阶下面等。我还没……我还没准备好看她。
-garrett|好。`); await g.walk('hilda', [31.5, 21.4]); g.face('hilda', 's'); g.music(''); await g.walk('me', [32.5, 14.6]); await g.say('|你推开棺盖。石头磨着石头，声音很长。'); g.sfx('quake'); g.shake(1, .5); await g.wait(1.4); await g.say(`|空的。
+garrett|好。`); await g.walk('hilda', [31.5, 21.4]); g.face('hilda', 's'); g.music(''); await g.walk('me', [32.5, 14.6]); await opened(g); }
+async function opened(g) {
+  const S = g.S; g.cam({ at: [32, 13.5], dist: 15, pitch: .42 }); g.music(''); g.put('me', 32.5, 14.6, 'n'); g.put('hilda', 31.5, 21.4, 's'); await g.say('|你推开棺盖。石头磨着石头，声音很长。'); g.sfx('quake'); g.shake(1, .5); await g.wait(1.4); await g.say(`|空的。
 |没有人。没有骨头。只有一张叠好的山图，和一根长戟的木杆。
 |你推开左边那口。空的。
 |你推开右边那口。空的。

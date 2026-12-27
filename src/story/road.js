@@ -17,7 +17,7 @@ hilda:cold|……今晚先扎营吧。我有话要说。`); g.step('c4_letter');
 }
 /** 围着火坐好 */
 export function ring(g, who = g.S.party) { const P = { garrett: [14.4, 16.4, 'ne'], pip: [19.8, 16.6, 'nw'], hilda: [20.4, 14.2, 'w'], barnaby: [14.2, 13.8, 'e'], greta: [17.2, 12.6, 's'], hector: [20.4, 14.2, 'w'] }; for (const k of who) { const id = k === 'garrett' ? 'me' : k; if (!g.who(id, 1)) continue; g.put(id, ...P[k]); g.anim(id, 'sit'); } g.cam({ at: [17, 14.6], dist: 14.5, pitch: .36, oy: .8 }); }
-export const enter = { world: S => S.m === 'c4_letter' ? letter : null };
+export const enter = { world: S => S.m === 'c4_letter' ? letter : null, fireside: S => S.m === 'c4_letter' && S.fl.at_fork3 ? async g => { ring(g); g.music('sad'); g.anim('hilda', 'ready'); await crossroad(g); } : null };
 async function letter(g) {
   const S = g.S; await g.goto('fireside', 'fire'); ring(g); g.music('sad'); await g.wait(.8); await g.say(`|火烧得不旺。没有人去添柴。
 barnaby|汤还有。
@@ -42,7 +42,10 @@ hilda|只有一页。话没有写完。
 |皮普低下头，把琴往怀里抱紧了一点。琴身里，有什么东西轻轻响了一声。`); await g.say(`hilda|姐姐他们上山前，在寒鸦岭住过最后一夜。那是我们家的老堡垒，她要是留下过什么，就在那儿。
 hilda:cold|你把盾放下，跟我走。没查清楚之前，我不会跟你并肩，也不会跟你动手。
 |远处的大路上，有火把。一长串，看不到头。
-|是猎龙队。三千人，正往火山去。`); g.save('fork3'); const i = await g.ask('garrett|……', ['把盾放下，跟希尔达去寒鸦岭。', '“真相可以等。龙不能等。”去找赫克托的军队。']); g.note('l6');
+|是猎龙队。三千人，正往火山去。`); g.on('at_fork3'); g.save('fork3'); await crossroad(g); }
+/** 雪夜的岔路。读档会直接回到这里 */
+async function crossroad(g) {
+  const i = await g.ask('garrett|……', ['把盾放下，跟希尔达去寒鸦岭。', '“真相可以等。龙不能等。”去找赫克托的军队。']); g.note('l6');
   if (i === 0) { g.on('fork3', 'rook'); g.anim('me', 'kneel'); await g.say(`|你把盾解下来，平放在地上。
 garrett|我跟你去。
 garrett|信里说的那句话，我自己也想知道，该不该信。`); g.anim('hilda', 'idle'); await g.say(`|戟尖垂了下来。
